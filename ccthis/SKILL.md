@@ -87,7 +87,7 @@ inherit the session defaults:
   epic state changes this skill ever makes.
 - Create **ONE branch for this work issue** and do all the work on it.
 
-## Phase 1 — Plan (MANDATORY — every run, before any build work)
+## Phase 1 — Plan (MANDATORY — every run, before any build work; gstack when available)
 **Hard rule: Phase 2 never starts without a plan.** Every run passes through here right after Load.
 - Fuzzy/missing acceptance criteria → `/spec`, then update the WORK_ISSUE's description in Linear.
 - Non-trivial work → `/autoplan` (or `/plan-eng-review`). Post the plan as a comment on the WORK_ISSUE.
