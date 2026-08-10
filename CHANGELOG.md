@@ -2,6 +2,28 @@
 
 All notable changes to the dme skills. Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
+## [0.6.0] — 2026-08-10
+
+`/ccthis` moves to 0.6.0 ([dme-skills#8](https://github.com/jjdmev2/dme-skills/pull/8)). The other
+skills are unchanged.
+
+### Added
+- **Plan-first is now a hard rule.** Phase 1 runs on EVERY `/ccthis` run — no build work starts
+  without a plan the user has seen (trivial work gets a short inline plan: steps, files, verification).
+  If a plan cannot be produced — spec too vague, target repo unclear, missing access, blocked
+  dependency — the skill STOPS and requests what's missing before touching any code. Rationale:
+  "build to see what happens" runs burn tokens and produce branches nobody asked for; a plan the user
+  can veto is cheaper than a build the user has to revert.
+- **Per-subtask model & effort delegation.** New `Delegation` section: when the build fans out to
+  subagents (`claude ultracode`, Workflow/Agent tools), model and reasoning effort are assigned per
+  subtask — mechanical/bulk → smallest model at low effort, standard implementation → mid-tier at
+  medium, hard reasoning / adversarial verification / final review → strongest model at high+. The
+  orchestrating session always keeps the strongest model, the assignments are declared in the Phase 1
+  plan so the user can veto them, and a runtime that cannot set model/effort per agent is named in the
+  plan instead of silently ignored. Rationale: uniform inheritance of session defaults makes fan-outs
+  pay top-model prices for mechanical chores while giving verification no extra depth — the spread
+  should match the work.
+
 ## [0.5.0] — 2026-08-07
 
 `/linearthis`, `/ccthis` and `/chonchi` move to 0.5.0 together: one workflow contract across the three,
