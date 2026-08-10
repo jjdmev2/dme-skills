@@ -1,7 +1,7 @@
 ---
 name: ccthis
 description: "Build ONE Linear work issue end-to-end — a sub-issue of an epic, or a standalone issue: set it In Progress, build with gstack, keep Linear updated, and ship it as its own branch + PR. Given an epic ID, it picks ONE work issue to build this run and says which. It completes only the work issue it built and verified — never siblings, never the epic. Building is a multi-turn conversation (you review + give feedback); when the package is tested and ready for the team, hand off with /chonchi. Use when the user types /ccthis, says \"cc this issue/epic\", or hands over a Linear ID to execute. (dme)"
-version: 0.5.0
+version: 0.6.0
 ---
 
 # ccthis
@@ -33,7 +33,26 @@ Prefer gstack skills when available (`/spec`, `/autoplan`, `/investigate`, `/cod
 (e.g. no `/ship` → create the PR with `git` + `gh`; no `/code-review` → review the diff yourself).
 Never skip a phase because one tool is missing.
 
+## Delegation — model & effort per subtask
+When work fans out to subagents (`claude ultracode`, Workflow/Agent tools, or any other
+parallelization), assign the model and reasoning effort **per subtask** instead of letting everything
+inherit the session defaults:
+- **Mechanical / bulk** (renames, codemods, formatting, file discovery, log/transcript chores) →
+  smallest available model (e.g. Haiku), effort `low`.
+- **Standard implementation** (a well-specced acceptance criterion, its tests, docs) → mid-tier model
+  (e.g. Sonnet), effort `medium`.
+- **Hard reasoning** (architecture calls, root-cause debugging, security-sensitive code, adversarial
+  verification, final review) → the strongest model available in the session, effort `high`+.
+- The orchestrating session itself always keeps the strongest model — delegation applies to subtasks,
+  never to planning or decisions.
+- Declare the assignments in the Phase 1 plan (which subtasks fan out, and which model/effort each
+  gets) so the user can veto before the build starts.
+- If the runtime cannot set model/effort per agent, say so in the plan and run with session defaults —
+  never silently pretend delegation happened.
+
 ## The standard (always enforce)
+- **Plan first (hard rule): no build work starts without a plan the user has seen.** If a plan cannot
+  be produced, stop and ask for what's missing — see Phase 1.
 - The units are `/linearthis`'s: hierarchy `Project → Milestone → Epic (label `epic`) → Work issues`, or
   a standalone work issue when the work is one package. **A code work issue never spans repositories**;
   one repository may have several work issues. Read which repo the WORK_ISSUE targets from the issue
@@ -68,9 +87,16 @@ Never skip a phase because one tool is missing.
   epic state changes this skill ever makes.
 - Create **ONE branch for this work issue** and do all the work on it.
 
-## Phase 1 — Plan (gstack, as needed)
+## Phase 1 — Plan (MANDATORY — every run, before any build work)
+**Hard rule: Phase 2 never starts without a plan.** Every run passes through here right after Load.
 - Fuzzy/missing acceptance criteria → `/spec`, then update the WORK_ISSUE's description in Linear.
 - Non-trivial work → `/autoplan` (or `/plan-eng-review`). Post the plan as a comment on the WORK_ISSUE.
+- Trivial work still gets a short inline plan: steps, files to touch, how it will be verified.
+- The plan includes the **Delegation** assignments (which subtasks fan out, and which model/effort each
+  gets) whenever the build will parallelize.
+- **If a plan cannot be produced** — spec too vague to plan against, target repo unclear, missing
+  access, blocked dependency — STOP and request what's missing from the user before touching any code.
+  Never start building "to see what happens" without a plan the user has seen.
 
 ## Phase 2 — Build (one WORK ISSUE = one branch = one PR)
 Work through the WORK_ISSUE's acceptance criteria on its single branch:
@@ -79,8 +105,8 @@ Work through the WORK_ISSUE's acceptance criteria on its single branch:
   and no reaching into a sibling package because it's "right there" — that is another run.
 - `/investigate` to root-cause bugs. Add/update tests when logic/data/permissions/UX change.
 - Comment progress on the WORK_ISSUE as milestones land — keep Linear mirroring reality.
-- You MAY parallelize with `claude ultracode`, but integrate every agent's work back onto the ONE
-  branch before the PR.
+- You MAY parallelize with `claude ultracode`, applying the model/effort assignments from
+  **Delegation** above, but integrate every agent's work back onto the ONE branch before the PR.
 
 ## Phase 3 — Review (run whatever is installed; skip missing tools, don't block)
 - gstack: `/code-review` (+ `/review` pre-landing) on the branch diff; apply must-fix findings.
