@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 echo "→ dme skills at: $ROOT"
-echo "  Available next session:  /linearthis   /storythis   /ccthis   /chonchi   /dme-upgrade"
+echo "  Available next session:  /linearthis   /storythis   /ccthis   /chonchi   /acceptance-criteria   /dme-upgrade"
 chmod +x "$ROOT/scripts/session-hook.sh" 2>/dev/null || true
 
 echo "→ Registering the transcript hook in ~/.claude/settings.json (backs up first, idempotent)…"
@@ -49,5 +49,6 @@ Then, in any repo:
   /storythis             → finished a design? land it as project + design issue + build stories
   /ccthis <ISSUE-ID>     → build + ship ONE work issue: one branch, one PR (multi-turn)
   /chonchi               → when tested: that work issue → In Review + transcript + branch link
+  /acceptance-criteria   → any project, any tracker: write, tighten, or check a story's AC
 Update anytime:          /dme-upgrade
 NEXT

@@ -1,7 +1,7 @@
 ---
 name: dme-upgrade
-description: "Update the dme skills (/linearthis, /storythis, /ccthis, /chonchi) to the latest version from GitHub. Use when the user asks to update or upgrade dme. (dme)"
-version: 0.4.0
+description: "Update the dme skills (/linearthis, /storythis, /ccthis, /chonchi, /acceptance-criteria) to the latest version from GitHub. Use when the user asks to update or upgrade dme. (dme)"
+version: 0.6.0
 ---
 
 # dme-upgrade

@@ -3,7 +3,7 @@
 Hey team — we now have a standard way to work with Claude Code + Linear: **plan → build → hand off for
 review**. Please install it.
 
-**Four commands (bare — just type them):**
+**Five commands (bare — just type them):**
 
 - **`/linearthis`** — turns a bad/unstructured issue into proper Linear structure — **an epic with work
   issues, or a single standalone issue** — ready to assign so someone can run it with `/ccthis`. It also
@@ -22,6 +22,11 @@ review**. Please install it.
   your full session transcript** (same as `/export`, automatic), adds the **branch/commit link** — so our
   **nightly codex review agent** can read the transcript, find the code, and review it while you sleep —
   and keeps one roll-up comment on the epic so its progress aggregates from its children.
+
+- **`/acceptance-criteria`** — the same story + acceptance-criteria standard, **without Linear**. Use it
+  on any project or tracker (GitHub Issues, Jira, Notion, a doc, a PR): write a new story, tighten vague
+  criteria into testable ones, or check finished work against its criteria (pass / fail / unverified,
+  with evidence).
 
 **Install (once):**
 ```bash

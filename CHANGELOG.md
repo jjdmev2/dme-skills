@@ -2,6 +2,24 @@
 
 All notable changes to the dme skills. Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
+## [0.6.0] — 2026-11-14
+
+### Added
+- **`/acceptance-criteria`** — the house story + acceptance-criteria standard as its own skill, for
+  projects and trackers that are not Linear (GitHub Issues, Jira, Notion, docs, PR descriptions, plain
+  `.md`). Same shape `/linearthis` and `/storythis` already use: `Summary (human)` / `Why` / `Spec` /
+  `In scope` / `Acceptance criteria` / `Edge cases` / `Out of scope` / `Testing steps` / `Estimate`, with
+  rules for when to drop sections. Three modes: **Write** (idea → story), **Tighten** (vague ticket →
+  testable criteria, with before → after → why), **Check** (work → pass / fail / unverified per
+  criterion, with evidence; unverified is never pass). Carries the shared rules: falsifiable criteria,
+  one behaviour per checkbox, a regression guard, honest states, real-vs-mock honesty, no line numbers,
+  a code story never spans repositories, spikes for unverified assumptions, ask-with-options, the
+  human summary in the requester's voice, English output. Checkboxes by default; Given/When/Then when
+  the project asks for it. Writes to a tracker only after approval.
+
+### Changed
+- README, ANNOUNCE, `setup` and `/dme-upgrade` list the new command. Linear skills unchanged.
+
 ## [0.5.0] — 2026-08-07
 
 `/linearthis`, `/ccthis` and `/chonchi` move to 0.5.0 together: one workflow contract across the three,

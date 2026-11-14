@@ -12,6 +12,7 @@ full session transcripts in sync.
 | **`/storythis`** | Turns finished design/spec work into code-verified Linear work for developers. |
 | **`/ccthis <issue-or-epic>`** | Builds **one work issue** on **one branch + one PR**. Given an epic, it picks one child and tells you which. |
 | **`/chonchi`** | Hands the current work issue to review with its summary, actuals, code link, and full transcript. |
+| **`/acceptance-criteria`** | Writes, tightens, or checks a story's acceptance criteria in the house standard. Works in any project or tracker; Linear not required. |
 
 Commands are bare: use `/ccthis`, not `/dme:ccthis`.
 
@@ -74,6 +75,23 @@ When the current work issue is finished and tested, `/chonchi`:
 
 This split is deliberate: exporting during `/ccthis` would miss later feedback and revisions.
 
+### Outside Linear: define done anywhere
+
+```text
+/acceptance-criteria add branded share links
+```
+
+`/acceptance-criteria` uses the same story shape as `/linearthis` and `/storythis` (Summary (human),
+Why, Spec, In scope, Acceptance criteria, Edge cases, Out of scope, Testing steps, Estimate) for projects
+that do not live in Linear: GitHub Issues, Jira, Notion, a doc, a PR description, or a plain `.md` file.
+It has three modes:
+
+- **Write:** idea → a story with falsifiable criteria and at least one regression guard.
+- **Tighten:** a vague ticket → the same story rewritten to the standard, with before → after → why.
+- **Check:** finished work → each criterion marked pass / fail / unverified, with evidence.
+
+It writes to a tracker only after you approve; by default it returns Markdown.
+
 ### Retry and reopen safely
 
 - **Same-session retry:** reuses the marked comment, deterministic transcript attachment, and identical
@@ -127,6 +145,7 @@ linearthis/SKILL.md      # plan: idea → standalone work issue or epic + work i
 storythis/SKILL.md       # design handoff → project, design issue, and build stories
 ccthis/SKILL.md          # build: one work issue → one branch + one PR
 chonchi/SKILL.md         # review: transcript + code link + actuals + epic roll-up
+acceptance-criteria/SKILL.md  # define done anywhere: write, tighten, or check a story's AC
 dme-upgrade/SKILL.md     # update the pack and re-run setup
 scripts/
   session-hook.sh        # records the active transcript path
