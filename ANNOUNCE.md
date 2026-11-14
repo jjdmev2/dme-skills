@@ -1,6 +1,6 @@
 # Team announcement (copy/paste to Slack)
 
-Hey team — we now have a standard way to work with Claude Code + Linear: **plan → build → hand off for
+Hey team — we now have a standard way to work with any agent harness or coding assistant + Linear: **plan → build → hand off for
 review**. Please install it.
 
 **Five commands (bare — just type them):**
@@ -23,10 +23,11 @@ review**. Please install it.
   **nightly codex review agent** can read the transcript, find the code, and review it while you sleep —
   and keeps one roll-up comment on the epic so its progress aggregates from its children.
 
-- **`/acceptance-criteria`** — the same story + acceptance-criteria standard, **without Linear**. Use it
-  on any project or tracker (GitHub Issues, Jira, Notion, a doc, a PR): write a new story, tighten vague
-  criteria into testable ones, or check finished work against its criteria (pass / fail / unverified,
-  with evidence).
+- **`/acceptance-criteria`** — the same story + acceptance-criteria standard, **without Linear**. Give it
+  a sales call transcript and it works with the sales rep to produce a Demo & Solution Brief for
+  technical sales, then build stories for the devs once the client commits. It also writes a new story,
+  tightens vague criteria into testable ones, or checks a demo/finished work against its criteria
+  (pass / fail / unverified, with evidence). Any project, any tracker.
 
 **Install (once):**
 ```bash
@@ -44,8 +45,9 @@ auth needed to clone.)
 /chonchi                    → tested + done? that work issue goes In Review + transcript + branch link.
 ```
 
-Works in the Claude Code CLI, the VS Code Claude Code extension, and Conductor. Update anytime with
-**`/dme-upgrade`**.
+Works in any harness or coding assistant that loads Agent Skills (Claude Code CLI/VS Code, Conductor,
+Codex, Hermes…). Automatic transcript attach in `/chonchi` currently needs Claude Code. Update anytime
+with **`/dme-upgrade`**.
 
 ⚠️ The transcript is your full session — if you printed secrets (tokens, `.env`) to the terminal, redact
 before it uploads, or make sure the issue is private. `/chonchi` reminds you.

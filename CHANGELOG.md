@@ -2,6 +2,26 @@
 
 All notable changes to the dme skills. Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
+## [0.7.0] — 2026-11-14
+
+### Added
+- **`/acceptance-criteria` Discovery + Handoff modes** for the sales → demo → build flow. Discovery reads a
+  sales call transcript and context, drafts a **Demo & Solution Brief** first, then works with the
+  **sales rep** (the requester; the client is never contacted) in ≤4-question batches with options.
+  The brief separates demo scope + demo acceptance criteria from solution scope + solution acceptance
+  criteria, adds client success criteria in the client's terms, assumptions & spikes, open questions for
+  the rep, and an evidence map. Every claim is tagged `[client]` (quoted, timestamped), `[rep]`,
+  `[proposal]` or `[assumption]`. Hard sales guardrails: no price, timeline, SLA, legal or security
+  commitments; unverified integrations become spikes; client-facing versions only on request, sent by
+  the rep. Stage gates: Discovery draft → Rep-approved → Demo ready (Check mode on the demo) →
+  Committed → **Handoff** (per-repo build stories; a localhost demo names its target repo). Briefs are
+  always English.
+
+### Changed
+- **Harness-neutral wording.** README, ANNOUNCE and `setup` describe the pack as "any agent harness or
+  coding assistant + Linear" instead of "Claude Code + Linear", with install notes for other skills
+  directories. Stated plainly: `/chonchi`'s automatic transcript attach still uses a Claude Code hook.
+
 ## [0.6.0] — 2026-11-14
 
 ### Added

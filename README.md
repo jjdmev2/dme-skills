@@ -2,9 +2,10 @@
 
 Plan work in Linear. Build one work issue. Hand it off with proof.
 
-`dme-skills` is a public [Agent Skills](https://docs.claude.com/en/docs/claude-code/skills) pack for a
-consistent **plan → build → review** workflow. It keeps Linear, branches, PRs, estimates, code links, and
-full session transcripts in sync.
+`dme-skills` is a public [Agent Skills](https://agentskills.io) pack for a consistent **plan → build →
+review** workflow with **any agent harness or coding assistant + Linear**. It keeps Linear, branches,
+PRs, estimates, code links, and full session transcripts in sync. `/acceptance-criteria` works without
+Linear at all.
 
 | Command | Result |
 |---|---|
@@ -12,7 +13,7 @@ full session transcripts in sync.
 | **`/storythis`** | Turns finished design/spec work into code-verified Linear work for developers. |
 | **`/ccthis <issue-or-epic>`** | Builds **one work issue** on **one branch + one PR**. Given an epic, it picks one child and tells you which. |
 | **`/chonchi`** | Hands the current work issue to review with its summary, actuals, code link, and full transcript. |
-| **`/acceptance-criteria`** | Writes, tightens, or checks a story's acceptance criteria in the house standard. Works in any project or tracker; Linear not required. |
+| **`/acceptance-criteria`** | Defines done in the house standard, anywhere: sales call → Demo & Solution Brief → build stories, or write / tighten / check any story's criteria. Linear not required. |
 
 Commands are bare: use `/ccthis`, not `/dme:ccthis`.
 
@@ -23,14 +24,20 @@ git clone https://github.com/jjdmev2/dme-skills ~/.claude/skills/dme-skills
 ~/.claude/skills/dme-skills/setup
 ```
 
+The paths above are Claude Code's skills directory. For another harness, clone into its skills directory
+instead (for example `~/.agents/skills/`, `~/.codex/skills/` or `~/.hermes/skills/`).
+
 Then:
 
-1. Run `/mcp` in Claude Code and authenticate to Linear.
+1. Connect your harness to the Linear MCP (`https://mcp.linear.app/mcp`) and authenticate. In Claude
+   Code: `/mcp`.
 2. Make sure `node` is installed; it powers transcript export.
 3. Install **gstack** for the full workflow. Missing gstack skills fall back to native `git`/`gh` where possible.
 
-The repo is public, so cloning needs no GitHub authentication. The skills work in Claude Code CLI, the
-VS Code Claude Code extension, and Conductor.
+The repo is public, so cloning needs no GitHub authentication. The skills are plain Agent Skills: they work
+in any harness or coding assistant that loads them (Claude Code CLI and VS Code extension, Conductor,
+Codex, Hermes, and others). One part is harness-specific today: `/chonchi`'s **automatic** transcript
+attachment uses a Claude Code session hook. In other harnesses, export the session yourself and attach it.
 
 ## Run the workflow
 
@@ -82,13 +89,17 @@ This split is deliberate: exporting during `/ccthis` would miss later feedback a
 ```
 
 `/acceptance-criteria` uses the same story shape as `/linearthis` and `/storythis` (Summary (human),
-Why, Spec, In scope, Acceptance criteria, Edge cases, Out of scope, Testing steps, Estimate) for projects
-that do not live in Linear: GitHub Issues, Jira, Notion, a doc, a PR description, or a plain `.md` file.
-It has three modes:
+Why, Spec, In scope, Acceptance criteria, Edge cases, Out of scope, Testing steps, Estimate) for work
+that does not live in Linear: GitHub Issues, Jira, Notion, a doc, a PR description, or a plain `.md` file.
+Modes:
 
+- **Discovery:** a sales call transcript + context → back-and-forth with the **sales rep** (never the
+  client) → a **Demo & Solution Brief** technical sales can build a demo from. Every claim is tagged
+  `[client]` (quoted), `[rep]`, `[proposal]` or `[assumption]`; no price, timeline or guarantees.
+- **Handoff:** once the client commits → per-repo build stories for the dev team.
 - **Write:** idea → a story with falsifiable criteria and at least one regression guard.
 - **Tighten:** a vague ticket → the same story rewritten to the standard, with before → after → why.
-- **Check:** finished work → each criterion marked pass / fail / unverified, with evidence.
+- **Check:** a demo or finished work → each criterion marked pass / fail / unverified, with evidence.
 
 It writes to a tracker only after you approve; by default it returns Markdown.
 
@@ -131,7 +142,7 @@ redirect and the skills' legacy-path fallback. New installs should use `jjdmev2/
 
 ### Transcript export and security
 
-Claude Code stores each session as JSONL. The installed session hook records the active transcript path;
+This part is Claude Code specific today. Claude Code stores each session as JSONL. The installed session hook records the active transcript path;
 `/chonchi` converts it to Markdown, uploads it to Linear, and attaches the current GitHub link. You do not
 need to run `/export` manually.
 

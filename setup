@@ -41,14 +41,14 @@ fi
 
 cat <<'NEXT'
 
-Done. Finish in Claude Code:
-  1. /mcp   → authenticate to Linear (one-time)
+Done. Finish in your harness (Claude Code shown; any Agent Skills harness works):
+  1. /mcp   → authenticate to Linear (one-time; other harnesses: add https://mcp.linear.app/mcp)
   2. make sure gstack is installed (the flows call /spec, /code-review, /ship, /codex…)
 Then, in any repo:
   /linearthis <idea>     → plan an epic + work issues (or one standalone issue)
   /storythis             → finished a design? land it as project + design issue + build stories
   /ccthis <ISSUE-ID>     → build + ship ONE work issue: one branch, one PR (multi-turn)
   /chonchi               → when tested: that work issue → In Review + transcript + branch link
-  /acceptance-criteria   → any project, any tracker: write, tighten, or check a story's AC
+  /acceptance-criteria   → no Linear needed: sales call → demo brief → build stories; write/tighten/check AC
 Update anytime:          /dme-upgrade
 NEXT
