@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 echo "→ dme skills at: $ROOT"
-echo "  Available next session:  /linearthis   /storythis   /ccthis   /chonchi   /acceptance-criteria   /dme-upgrade"
+echo "  Skill commands:  /linearthis   /storythis   /ccthis   /chonchi   /acceptance-criteria   /dme-upgrade"
 chmod +x "$ROOT/scripts/session-hook.sh" 2>/dev/null || true
 
 echo "→ Registering the transcript hook in ~/.claude/settings.json (backs up first, idempotent)…"
@@ -31,22 +31,28 @@ console.log('  ✓ hook registered');
 NODE
 
 echo "→ Linear MCP (user scope)…"
-if command -v claude >/dev/null 2>&1; then
-  claude mcp add --transport http --scope user linear https://mcp.linear.app/mcp 2>/dev/null \
-    && echo "  ✓ added" || echo "  (already present — run /mcp to log in)"
-else
-  echo "  ! Claude Code CLI not found. Add later with:"
+if ! command -v claude >/dev/null 2>&1; then
+  echo "  ! Claude Code CLI not found; Linear was not registered. Add later with:"
   echo "    claude mcp add --transport http --scope user linear https://mcp.linear.app/mcp"
+  exit 1
+fi
+
+if claude mcp get linear >/dev/null 2>&1; then
+  echo "  Existing linear registration preserved; verify its endpoint and access in /mcp."
+else
+  claude mcp add --transport http --scope user linear https://mcp.linear.app/mcp
+  echo "  ✓ registration added; authenticate with /mcp"
 fi
 
 cat <<'NEXT'
 
-Done. Finish in your harness (Claude Code shown; any Agent Skills harness works):
+Setup checked. Finish in your harness (Claude Code shown; any Agent Skills harness works):
   1. /mcp   → authenticate to Linear (one-time; other harnesses: add https://mcp.linear.app/mcp)
   2. make sure gstack is installed (the flows call /spec, /code-review, /ship, /codex…)
+  3. /reload-skills if a command is missing in Claude Code (restart older clients if needed)
 Then, in any repo:
   /linearthis <idea>     → plan an epic + work issues (or one standalone issue)
-  /storythis             → finished a design? land it as project + design issue + build stories
+  /storythis             → finished a design? land it as a right-sized Linear handoff
   /ccthis <ISSUE-ID>     → build + ship ONE work issue: one branch, one PR (multi-turn)
   /chonchi               → when tested: that work issue → In Review + transcript + branch link
   /acceptance-criteria   → no Linear needed: sales call → demo brief → build stories; write/tighten/check AC

@@ -10,7 +10,7 @@ Linear at all.
 | Command | Result |
 |---|---|
 | **`/linearthis <idea>`** | Shapes an idea into one standalone work issue, or an epic with work issues. |
-| **`/storythis`** | Turns finished design/spec work into code-verified Linear work for developers. |
+| **`/storythis`** | Turns finished designs/specs into right-sized Linear work, separating planned behavior from verified implementation. |
 | **`/ccthis <issue-or-epic>`** | Builds **one work issue** on **one branch + one PR**. Given an epic, it picks one child and tells you which. |
 | **`/chonchi`** | Hands the current work issue to review with its summary, actuals, code link, and full transcript. |
 | **`/acceptance-criteria`** | Defines done in the house standard, anywhere: sales call → Demo & Solution Brief → build stories, or write / tighten / check any story's criteria. Linear not required. |
@@ -26,6 +26,9 @@ git clone https://github.com/jjdmev2/dme-skills ~/.claude/skills/dme-skills
 
 The paths above are Claude Code's skills directory. For another harness, clone into its skills directory
 instead (for example `~/.agents/skills/`, `~/.codex/skills/` or `~/.hermes/skills/`).
+The bundled `setup` configures Claude Code's transcript hook and Linear registration; other harnesses
+load the skills and configure their own Linear connection. Setup preserves an existing `linear`
+registration and reports registration errors. Registration still requires authentication.
 
 Then:
 
@@ -54,6 +57,9 @@ change scope. It creates either:
 - one **epic** with multiple work issues when the outcome needs several packages.
 
 Finished a design first? Run `/storythis` to create the design-to-development handoff instead.
+It reuses existing projects, epics and design sources, checks user value and testable acceptance criteria,
+and keeps each code work issue in one repository. Prototype gaps stay explicit as work to build; a
+spec-only handoff marks implementation claims unverified. Drafts are checked before Linear writes.
 
 ### 2. Build one work issue
 
@@ -153,7 +159,7 @@ URLs. Review and redact the transcript before upload unless the Linear workspace
 
 ```text
 linearthis/SKILL.md      # plan: idea → standalone work issue or epic + work issues
-storythis/SKILL.md       # design handoff → project, design issue, and build stories
+storythis/SKILL.md       # design handoff → standalone work issue or epic + work issues; project/design issue as needed
 ccthis/SKILL.md          # build: one work issue → one branch + one PR
 chonchi/SKILL.md         # review: transcript + code link + actuals + epic roll-up
 acceptance-criteria/SKILL.md  # define done anywhere: write, tighten, or check a story's AC
