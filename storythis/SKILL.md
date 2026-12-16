@@ -1,7 +1,8 @@
 ---
 name: storythis
-description: "Turn FINISHED design/spec work into the right Linear structure for the dev team — adaptively. Creates the subset that fits: a value-framed Project (epic) + a shared design issue + lean, code-verified build stories, OR just some of those. Right-sizes — not everything needs a project: one small change → one issue; a whole module → project + design issue + stories; an existing project/design → add to it; a rough idea → backlog issues. Bakes in the house standard: lean story shape (In scope / Acceptance criteria / Edge cases / Out of scope / Dev context), Feature-vs-Improvement, stories blockedBy the design issue, real-vs-mock honesty, and VERIFY-every-claim-against-the-branch-code (not the design notes). For a DESIGNER handing off to devs — complements /linearthis (which shapes a fuzzy idea YOU will build via /ccthis). Use when the user types /storythis, or says 'turn this design into Linear stories', 'create the backlog for this', or 'hand this off to the devs'. (dme)"
-version: 0.4.0
+description: "Turn finished designs or specs into a right-sized Linear handoff for a dev team: a standalone work issue or epic with work issues, reusing projects and design sources. Use for /storythis, 'turn this design into Linear stories', or 'hand this off to the devs'. Keep stories lean, distinguish planned behavior from verified implementation, and reuse existing work. For shaping a raw idea to build yourself, use /linearthis if available."
+metadata:
+  version: "0.5.0"
 ---
 
 # storythis
@@ -12,12 +13,17 @@ session) and now you're handing it to the **dev team** to build. Your job is to 
 
 **This is NOT `/linearthis`.** `/linearthis` shapes a fuzzy idea into an `Epic-issue → sub-issues` tree for the
 person who'll build it themselves (then `/ccthis`). `/storythis` is the **designer→dev handoff** of *already-
-designed* work, with heavier conventions: value-framed **Projects**, a shared **design issue** as the source of
-truth, and **lean, code-verified build stories**. If the user actually wants to brainstorm a raw idea, point
-them to `/linearthis` (or gstack `/office-hours`) first.
+designed* work, with value-framed **projects/epics**, a shared **design issue** when needed as the source of
+truth, and **lean build stories verified against available code**. If the user actually wants to brainstorm
+a raw idea, suggest `/linearthis` or `/office-hours` when available, or help shape it in chat.
 
-Work the phases in order. Each is independent — if a tool or step fails, do the rest and say so; never
-silently skip. **Never write code.** Requires the Linear MCP (`/mcp` to log in).
+Draft Phases 0–5 first; perform Linear writes in Phase 6 after verification and preview.
+**Do not implement product code as part of this handoff.** Use the connected Linear
+tools and inspect their current schemas; names and fields can vary by client. If Linear is unavailable or
+read-only, prepare a reviewable draft and report what could not be saved. If a write fails or its result is
+uncertain, reconcile with a read before retrying; continue only work that does not depend on the missing result.
+In Claude Code, `/mcp` manages authentication; other clients use their own connection flow. Companion skills
+are optional — do not require or run them to finish this handoff.
 
 ---
 
@@ -28,32 +34,44 @@ structure that does the job**. Derive from the input; ask only what you genuinel
 
 | Situation | Create |
 |---|---|
-| A whole feature/area, several stories, wants an owner-facing home + prioritization | **Project (epic)** + **design issue** + **build stories** |
+| One outcome needs several work packages | **Epic (parent issue)** + **build work issues**; reuse the project and add a shared design issue when useful |
+| A whole feature/area needs an owner-facing home + prioritization | **Project** containing the outcome's epic/work issues; a project is not an epic |
 | A self-contained change (fits one PR, a couple of ACs) | **One issue** (fold design + build) — no project, no separate design issue |
-| The design already lives somewhere (a design issue, a doc, a branch) | **Skip creating a design issue** — point the stories' `blockedBy` at the existing one |
+| A design issue already exists | **Reuse it** — reference it and use `blockedBy` for the shared design prerequisite |
+| The design lives only in a doc or branch | **Link the source directly**; create a shared design issue only if it earns its keep. `blockedBy` accepts issues, not documents or branches |
 | A project already exists for this area | **Add to it** — don't make a duplicate (`list_projects` to find it) |
 | Just capturing rough ideas / a wishlist | **Backlog issues only**, Low priority, each marked "idea / needs design / not critical" |
-| Two+ distinct sub-areas (e.g. Users vs Groups) | **Two projects** sharing **one design issue** (stories `blockedBy` it cross-project is fine) |
+| Two+ sub-areas need independent ownership or prioritization | **Separate projects** may share **one design issue**; otherwise keep one project |
 
 Rules of thumb: a **Project** earns its keep only when there's enough work to prioritize and a lead needs a
-home to reason about it. A **design issue** earns its keep when multiple stories share one design (it's the
-thing they all `blockedBy`, and where the transcript/chats attach via `/chonchi`). When unsure, propose the
-lighter option and let the user upgrade it.
+home to reason about it. A **design issue** earns its keep when multiple stories share one design prerequisite
+and need a home for design decisions and references. When unsure, propose the lighter option and let the
+user upgrade it.
 
-State your chosen shape in one line before building (e.g. *"1 project + 1 design issue + 6 stories; design
+State your chosen shape in one line before building (e.g. *"existing project + 1 epic + 6 work issues; design
 issue already exists → I'll reuse it"*) so the user can catch a wrong call.
+
+Preserve the pack's units: an **epic** is a parent issue labeled `epic`, covering one coordinated outcome;
+a **work issue** is one ownable, reviewable, verifiable package with its own branch and PR. One package is
+standalone; several packages for one outcome belong under one epic. A Linear **project** is a separate
+container. Reuse the existing hierarchy rather than creating duplicate projects or epics.
 
 ## Phase 1 — Gather context (derive, don't interrogate)
 
 - **The design source:** this session / an `/office-hours` or `/spec` thread above / a branch / a doc. Use it.
-- **Team + project:** `list_teams`, `list_projects` — offer the real options only if you can't infer them.
-- **Related & already-shipped work:** `list_issues` (search by the feature's nouns). **Link, don't duplicate** —
+- **Team + project:** reuse known, unambiguous references. Search the feature's projects; use `list_teams` or
+  other metadata tools only to resolve unknowns. Read existing targets before updating them. Resolve the team's
+  actual statuses, labels and estimate scale when needed; leave unknown owners, estimates and dates unset.
+- **Related & already-shipped work:** `search` or `list_issues` by the feature's nouns; read promising matches,
+  including completed work (and archived work when relevant). **Link, don't duplicate** —
   reference existing backend/frontend/enabler issues as "Builds on" and as an **"Already shipped (referenced,
   not rebuilt)"** note, so devs don't re-spec done work.
-- **The code:** if the design is on a branch, **read the relevant files.** You will verify every story claim
-  against this in Phase 4 — gathering it now makes that cheap.
+- **The code:** if a branch or prototype is available, **read the relevant files** and record the branch,
+  commit and any relevant uncommitted changes. Compare with the shipped/base behavior when deciding Feature
+  vs Improvement; a prototype is not proof of a release. If code is unavailable, use the spec and mark
+  implementation claims unverified. Do not fetch unrelated sources or change branches to make a claim fit.
 
-## Phase 2 — (if the shape calls for it) The Project, value-framed
+## Phase 2 — (if the shape calls for it) The project and epic, value-framed
 
 A project description must let anyone **prioritize and understand what we're doing** — not just list scope.
 Use this template:
@@ -75,85 +93,162 @@ cross-team dependencies that gate value (so leads sequence against them).
 - Non-critical ideas → a pointer to their backlog issue.
 
 ## Structure
-- 🎨 UI/UX design — <design issue>  (all design chats attach here)
-- 🔧 Build stories — <range>, each blockedBy the design issue
+- 🎨 UI/UX design — <design issue or source link>
+- 🔧 Build stories — <links>, with actual prerequisite issues
 - 💡 Backlog ideas — <low-pri issues>, if any
 
 ## Already shipped (referenced, not rebuilt)
 <links to the foundation this builds on>
 ```
 
-Set team, lead, a type label, priority, and a start/target date if known. When the design is done and you're
-handing off, also post a **project status update** (`save_status_update`, health `onTrack`): "design complete →
-build handoff", what's ready, the suggested sequence, the dependencies.
+Set the known teams, lead, existing project labels, priority and start/target dates. Do not invent values or
+create labels just to fill the template; omit sections that do not apply. `Feature` / `Improvement` are issue
+labels, not automatically project labels. On create, `save_project` requires `name` and `addTeams` or
+`setTeams`; `save_issue` uses `team`.
+When handing off a completed design, post one **project status update** (`save_status_update`,
+`type: "project"`, `project`, `body`): what's ready, suggested sequence and dependencies. Set `health` only
+when supported by the actual project condition; design completion alone does not establish `onTrack`.
+
+When an epic is needed, keep the outcome definition on that parent issue using the pack's
+`Summary (human) / Why / Objective / What it must do / What it must NOT do / Declared limit / Children /
+Estimate` shape. Derive the human summary from the requester's own explanation; ask only when it is missing.
+The epic's estimate aggregates its work issues. Do not treat a project update as completion of the epic.
 
 ## Phase 3 — (if the shape calls for it) The design issue (shared source of truth)
 
 One issue the build stories all point at. Body:
+
 - **What was designed** — the decisions, grouped by surface (bullets).
 - **Where it lives** — branch, key files, doc links, commit range.
-- **Status** — Done only if it's built + pushed + handed off; otherwise In Review/In Progress. **Never move a
-  Done issue backwards.**
+- **Status** — use the team's actual workflow. A design issue can be Done when its design deliverables and
+  required review/handoff are complete; product implementation belongs to the build stories. Use the team's
+  review/in-progress state for unfinished design work. **Never move a Done issue backwards.**
 
-This is also where `/chonchi` attaches the full session transcript — so a nightly reviewer can see how the
-design was produced. Assign to the designer; label `UX/UI` (or your design label).
+This can also hold the design-session transcript if the user requests it. Assign to the known designer and
+reuse `UX/UI` (or the team's design label) when available. `/chonchi`, if installed, is a separate handoff
+workflow that may also change issue status and post comments; it is not just a transcript uploader.
 
-## Phase 4 — The build stories (the house standard: lean + code-verified)
+## Phase 4 — The build stories (the house standard: lean + verified where possible)
 
-One story per admin-facing capability, "**Admin <does X>**" voice. Body template — keep it LEAN (a third the
-length of a fully-specified ticket): UX behavior + honest real/mock only. **No design rationale, no code
-walkthroughs, no per-field minutiae** (that lives in the design + the running UI).
+One story per independently useful user outcome, "**Admin <does X>**" voice for admin work; use the actual
+actor otherwise. A code story is a **work issue in one repository**; discover and name the target repository,
+never assume it. Split a broad capability into separately reviewable packages when needed. A user outcome
+that crosses repositories needs coordinated work issues under the same epic, with real dependencies.
+Name titles by the surface and capability/outcome so each issue reads on its own, using the pack's
+`<Surface> - <Feature: capability>` convention. Keep the actual actor explicit in the summary and criteria.
+Body template — keep it LEAN: user outcomes, observable behavior and honest real/mock context. **No design
+rationale, no code walkthroughs, no per-field minutiae** (that lives in the design + the running UI).
 
 ```
-**Blocked by:** <design issue> (design) · **Builds on:** <foundation issues, plain IDs>
+**Design:** <design issue or source link> · **Builds on:** <foundation issue links>
+**Blocked by:** <issue links for actual prerequisites; omit if none>
 
-## In scope
-2–3 sentences: what the admin does/sees, the surface/route, and what's a separate story.
+## Summary
+Usually 2–3 sentences: who benefits, what this package lets them accomplish and why it matters. Link the
+epic for the overall outcome; keep this summary specific to the work issue.
+
+## Spec
+One paragraph: current behavior → expected behavior, the target repository and surface/route, what already
+exists, and what's out of scope (name the sibling issue when one exists, otherwise explicitly defer it).
+Include real-vs-mock truth, what still needs implementation, and relevant open decisions or unverified claims.
 
 ## Acceptance criteria
-4–6 checkboxes of observable behavior (the happy path). Last line: "Localized (…) and dark-mode correct."
+Usually 4–6 checkboxes of observable target behavior. State relevant conditions, the action and expected
+result; use concrete examples or measurable limits where ambiguity matters. Include material failure and
+boundary behavior and at least one regression guard. Include localization and dark mode when required by
+this product and surface; name the applicable locales rather than inventing them.
 
-## Edge cases
-2–3 checkboxes — only the ones that matter for THIS story (empty vs error, honest states, failure-keeps-state,
-double-submit, dedupe, caps).
+## Testing steps
+Numbered checks a developer or tester can follow, per platform when relevant. Name the screen, endpoint or
+observable result that proves the criteria, including the relevant edge cases.
 
-## Out of scope
-One line, each excluded concern → the sibling story BY NAME.
-
-## Dev context
-2–3 sentences: the real-vs-mock truth + a pointer "Design lives in <design issue> / branch <name>".
+## Estimate
+Known or team-reviewed estimate and its confidence/basis. Follow the team's scale; leave unknown estimates
+unset and flag the uncertainty rather than inventing hours. Developers confirm sizing during refinement.
 ```
+
+The lengths above are guides: use fewer criteria for a simple change and more when necessary to cover its
+material behavior. Do not pad a small story or omit a requirement to meet a checkbox count.
+Use the pack's work-issue layout above so `/ccthis` can pick it up directly. Standalone issues also carry
+`Summary (human)` and `Why`, based on the requester's explanation; an epic carries that shared context for
+its children. Put concise branch/commit and design pointers in the handoff; avoid implementation walkthroughs.
 
 - **Label:** `Feature` = net-new capability; `Improvement` = redesign/enhancement of something already shipped.
   Evaluate per story against what exists.
-- **`blockedBy`** the design issue. Priority/estimate per story. Assignee unset unless told.
+- **`blockedBy`** the shared design issue when it represents the design prerequisite (a completed design issue
+  records a satisfied prerequisite). Link doc/branch sources normally; never invent an issue ID for them.
+  Use `relatedTo` for a contextual issue that does not gate the work. Set known priority/estimate per story;
+  otherwise leave unset. Leave the assignee unset on new build stories unless told; preserve existing
+  assignees on updates unless a change is requested.
 - **Out of scope** points to siblings so single-ownership is explicit and there are no gaps/overlaps.
 
-### ⚠️ Verify every claim against the CURRENT branch code — not the design summary
+### Verify implementation claims against the source; keep intended changes explicit
 This is the step that's easy to skip and burns you. Design notes and earlier drafts describe **superseded
 iterations**; write from the summary and stale claims slip in (real examples that shipped wrong once: a "Danger
 zone" that had been replaced by a swapping footer; a stat header claimed "click to filter" when it's a read-only
-readout; a Save gate claimed "until changed" when it's non-empty-name-only). After drafting, **audit each
-story's claims against the source files and fix any drift** — for a big set, fan out one verifier per story
-(read the live issue + the branch code, report only code-contradicted claims with file:line) and re-check the
-high-severity ones yourself. Get real-vs-mock exactly right: don't claim "empty in real mode" for a wired path,
-or "persists" for a mock-only one.
+readout; a Save gate claimed "until changed" when it's non-empty-name-only). Before saving, **audit each
+story's implementation claims against the relevant source files**. Keep file:line evidence in working notes
+and concise source pointers in the handoff. Get real-vs-mock exactly right: don't claim "empty in real mode"
+for a wired path, or "persists" for a mock-only one.
+
+Acceptance criteria describe the intended outcome and can legitimately go beyond the current code. Distinguish
+**verified current behavior**, **planned changes supported by the design**, and **unverified assumptions**.
+Do not silently remove intended requirements because a prototype lacks them. Resolve superseded design
+iterations from current evidence; ask only when a material design/code conflict cannot be resolved. If no code
+is available, a spec-based handoff is valid, but never call it code-verified.
+
+### Story-quality check before saving
+
+Use [INVEST](https://xp123.com/invest-in-good-stories-and-smart-tasks/) as a review heuristic, adapted to the
+team's workflow. Check each story and the story set:
+
+- **Value:** the actor, goal and benefit are explicit. A screen or button alone is not the outcome. Keep
+  necessary technical enablers explicit and link them to the outcome they enable; do not invent a user benefit.
+- **Small, end-to-end scope:** prefer a useful slice across the UI, API and data behavior it needs. Split by
+  scenario, supported operation or a simpler useful first version; avoid automatic frontend/backend splits.
+  Keep each code work issue within one repository; coordinate cross-repository slices through the epic and
+  actual dependencies. Separate genuine cross-team enablers when ownership requires it. Minimize overlap
+  and unnecessary dependencies. Aim for a slice the team can complete within its normal delivery cycle;
+  developers confirm sizing and estimates during refinement. Leave implementation choices open unless the
+  design establishes a real constraint. See the [Scrum Guide on refinement and sizing](https://scrumguides.org/scrum-guide.html#product-backlog).
+- **Testability:** a developer or tester can identify the starting conditions and verify each expected
+  result. Replace vague claims such as "works correctly" with observable outcomes. Given/When/Then is useful
+  for conditional behavior but is optional. Verify that every in-scope outcome has acceptance coverage.
+- **Applicable quality requirements:** consider permissions and access boundaries, keyboard/screen-reader
+  use, data integrity/persistence, privacy and performance when the story touches them. Capture only relevant
+  requirements, reuse existing product standards, and flag missing decisions instead of inventing thresholds.
+  Reference the team's shared Definition of Done; story acceptance criteria do not replace it.
+- **Open decisions and readiness:** record material unanswered questions, assumptions and unresolved
+  dependencies in the Spec, with a decision owner when known. Distinguish work ready for implementation
+  from work needing refinement; a blocking unknown can remain in the backlog but must be visible. Flag what
+  the developer/tester needs to review or confirm without claiming that team review has already happened.
 
 ## Phase 5 — Ideas & follow-ups
 
 - **Non-critical ideas** → a **Low-priority backlog issue**, body clearly marked "idea / needs design / not
   critical", `relatedTo` the story it extends, intentionally **not** `blockedBy` the design issue if it's
-  undesigned. Say so.
+  undesigned. Use the team's backlog state; Low is `priority: 4` in the current tools. Say so.
 - **Known gaps** → a **visible Notes & follow-ups** entry in the project AND a one-line note on the exact story
-  it touches, framed with rough effort + timing ("small, low-risk, revisit near the end") so priority is obvious.
+  it touches. Include rough effort + timing only when supported; otherwise mark them unknown.
 
 ## Phase 6 — Preview, create, hand off
 
-- **Preview the plan in chat before creating a lot** (the shape from Phase 0 + the story titles + labels). For a
-  big set, create incrementally so the user can catch a wrong call early; **ask before mass changes.**
-- Create with the Linear MCP (`save_project`, `save_issue`, `save_status_update`). `blockedBy` is append-only.
-- **Report** the created IDs + URLs and the chosen shape. If the design is done, remind the user they can run
-  **`/chonchi <design-issue>`** to attach the transcript to it.
+- **Preview before bulk writes:** the shape, titles, labels, relationships and existing items to change.
+  Continue within the user's existing authorization; ask only for a material scope decision or changes not
+  already authorized. Draft-only and review requests do not authorize Linear writes.
+- Create the project, epic and design issue first when needed, then save work issues under the epic using
+  returned IDs. A standalone work issue has no epic parent. Use
+  `save_project`, `save_issue`, `save_status_update` when exposed by the current client. These save tools
+  update when `id` is present and create when it is omitted — keep returned IDs so retries do not duplicate work.
+- On issue updates, `blockedBy`, `blocks` and `relatedTo` add relationships; removal is supported through
+  `removeBlockedBy`, `removeBlocks` and `removeRelatedTo`. Preserve existing relations unless changing them
+  is in scope. Use `addLabels` / `removeLabels` for incremental issue labels; `labels` replaces the set.
+  Use `patch` for targeted description edits when available, or re-read before replacing a whole body.
+- Read back saved items and relations to check project membership, dependencies, labels and requested states.
+  If a parent write failed, do not create orphan stories or fake links. Report partial success explicitly.
+- **Report** created/reused/updated IDs + URLs, the chosen shape and any unverified claims or unsaved work.
+  If the user wants a full session handoff and `/chonchi` is available, mention it as an optional next step,
+  with its status/comment effects; do not run it automatically.
 
 ---
 
@@ -162,8 +257,9 @@ or "persists" for a mock-only one.
   need one.
 - **Run bare** where possible — derive the feature from the session/branch; ask only what you can't infer,
   batched (≤4 questions).
-- **Create-then-review cadence:** the user reviews as you go; preview before bulk creation; ask before mass edits.
+- **Preview-then-save cadence:** verify drafts before bulk creation; reuse authorization already given.
 - **Don't reopen Done work;** reference-don't-duplicate; in Linear (dev-facing) middots/em-dashes are fine —
   product-UI copy rules don't apply here.
-- **Fallback:** if `/storythis` ever reports "Unknown skill" (some setups don't auto-register skills), run
-  its phases manually — this file is a complete prompt, and the Linear MCP still works.
+- **Client discovery varies:** if `/storythis` is unavailable, check the client's loaded skills rather than
+  assuming a Conductor/CLI limitation. The user can explicitly ask to run these instructions manually if the
+  client has access to them and to Linear. Do not change client configuration as part of a design handoff.

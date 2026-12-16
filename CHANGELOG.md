@@ -2,6 +2,16 @@
 
 All notable changes to the dme skills. Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
+## [Unreleased]
+
+### Changed
+- **`/storythis` v0.5.0** — sync the reviewed story-quality and Linear handoff improvements into the
+  shared pack. Distinguish planned requirements from verified implementation, check value and testability,
+  reuse existing work, preserve unrelated issue data and reconcile uncertain writes before retrying.
+  Keep the pack's epic/work-issue model, work-issue template and one-repository-per-code-issue rule.
+- **Setup** preserves an existing Linear registration, reports missing CLI/registration failures with a
+  nonzero exit, and shows client-specific skill reload guidance. Transcript hook behavior is unchanged.
+
 ## [0.7.0] — 2026-11-14
 
 ### Added
